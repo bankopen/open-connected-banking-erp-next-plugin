@@ -1,0 +1,24 @@
+{
+ "app": "open_banking_integration",
+ "creation": "2026-10-12 12:40:00.000000",
+ "docstatus": 0,
+ "doctype": "Workspace Sidebar",
+ "header_icon": "landmark",
+ "idx": 0,
+ "items": [
+  {"child": 0, "collapsible": 1, "icon": "send", "indent": 0, "keep_closed": 0, "label": "Payouts", "link_to": "Open Payout", "link_type": "DocType", "show_arrow": 0, "type": "Link"},
+  {"child": 0, "collapsible": 1, "icon": "landmark", "indent": 0, "keep_closed": 0, "label": "Bank Accounts", "link_to": "Open Bank Account", "link_type": "DocType", "show_arrow": 0, "type": "Link"},
+  {"child": 0, "collapsible": 1, "icon": "file-text", "indent": 0, "keep_closed": 0, "label": "Statement Requests", "link_to": "Open Statement Request", "link_type": "DocType", "show_arrow": 0, "type": "Link"},
+  {"child": 0, "collapsible": 1, "icon": "clipboard-check", "indent": 0, "keep_closed": 0, "label": "Payout Reconciliation", "link_to": "Open Payout Reconciliation", "link_type": "Report", "show_arrow": 0, "type": "Link"},
+  {"child": 0, "collapsible": 1, "icon": "settings", "indent": 1, "keep_closed": 1, "label": "Setup", "link_type": "DocType", "show_arrow": 0, "type": "Section Break"},
+  {"child": 1, "collapsible": 1, "indent": 0, "keep_closed": 0, "label": "Open Settings", "link_to": "Open Settings", "link_type": "DocType", "show_arrow": 0, "type": "Link"},
+  {"child": 1, "collapsible": 1, "indent": 0, "keep_closed": 0, "label": "API Audit Log", "link_to": "Open API Log", "link_type": "DocType", "show_arrow": 0, "type": "Link"}
+ ],
+ "modified": "2026-10-12 12:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Open Banking Integration",
+ "name": "Open Banking",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Open Banking"
+}

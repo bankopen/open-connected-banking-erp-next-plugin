@@ -1,0 +1,82 @@
+{
+ "doctype": "DocType",
+ "name": "Open Payout Bill",
+ "module": "Open Banking Integration",
+ "istable": 1,
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "bill_group",
+  "reference_doctype",
+  "reference_name",
+  "bill_no",
+  "due_date",
+  "outstanding",
+  "allocated_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "bill_group",
+   "fieldtype": "Data",
+   "label": "Group",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Select",
+   "label": "Document Type",
+   "options": "Purchase Invoice",
+   "default": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Bill",
+   "options": "reference_doctype",
+   "in_list_view": 1,
+   "columns": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_no",
+   "fieldtype": "Data",
+   "label": "Supplier Invoice No",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "Due Date",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "outstanding",
+   "fieldtype": "Currency",
+   "label": "Outstanding",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "allocated_amount",
+   "fieldtype": "Currency",
+   "label": "Paid in this Payout",
+   "in_list_view": 1,
+   "columns": 2,
+   "reqd": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "creation": "2026-10-26 16:03:32.333979",
+ "modified": "2026-10-26 16:03:32.333979"
+}
