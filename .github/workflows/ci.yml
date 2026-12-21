@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_call: # Lets the Release workflow run the tests before publishing.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -83,7 +84,7 @@ jobs:
       - name: Setup
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --frappe-branch version-16 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
       - name: Install
         working-directory: /home/runner/frappe-bench
