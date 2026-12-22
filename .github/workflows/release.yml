@@ -1,0 +1,115 @@
+name: Release
+
+# Publishes a release to the private distribution repo when a vX.Y.Z tag is pushed.
+# Process and one-time setup: docs/PUBLISHING_RUNBOOK.md, sections 2 and 4.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish
+    needs: tests
+    runs-on: ubuntu-latest
+    # environment: release   # Optional: requires a second person to approve each publish.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    env:
+      DIST_REPO: bankopen/open_banking_integration
+      DIST_BRANCH: version-16
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check the release token is configured
+        env:
+          DIST_PUSH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
+        run: |
+          if [ -z "$DIST_PUSH_TOKEN" ]; then
+            echo "::error::Secret DIST_PUSH_TOKEN is not set. See docs/PUBLISHING_RUNBOOK.md, section 2.2."
+            exit 1
+          fi
+
+      - name: Check tag, version, branch and changelog
+        run: |
+          VERSION="${TAG#v}"
+          COMMIT=$(git rev-parse "${TAG}^{commit}")
+          echo "COMMIT=$COMMIT" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          APP_VERSION=$(sed -nE 's/^__version__ = "([^"]+)"$/\1/p' open_banking_integration/__init__.py)
+          if [ "$VERSION" != "$APP_VERSION" ]; then
+            echo "::error::Tag $TAG does not match __version__ ($APP_VERSION)."
+            exit 1
+          fi
+
+          if ! git branch -r --contains "$COMMIT" | grep -qE '^[[:space:]]*origin/(main|hotfix/.+)$'; then
+            echo "::error::$TAG must point to a commit on main or on a hotfix/* branch."
+            exit 1
+          fi
+
+          if ! grep -qF "## [$VERSION] - " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [$VERSION] - <date>' entry."
+            exit 1
+          fi
+          if grep -qF "## [$VERSION] - Unreleased" CHANGELOG.md; then
+            echo "::error::The CHANGELOG.md entry for $VERSION is still marked Unreleased. Set the release date."
+            exit 1
+          fi
+
+          awk -v head="## [$VERSION] - " 'index($0, head) == 1 { p = 1; next } /^## \[/ { if (p) exit } p' \
+            CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          printf '\nInstallation and update steps: docs/INSTALLATION.md\n' >> "$RUNNER_TEMP/release-notes.md"
+
+      - name: Build source archive
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix=open_banking_integration/ \
+            -o "dist/open_banking_integration-${TAG}.tar.gz" "$COMMIT"
+
+      - name: Publish snapshot to the distribution repo
+        env:
+          DIST_PUSH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
+        run: |
+          git clone --branch "$DIST_BRANCH" \
+            "https://x-access-token:${DIST_PUSH_TOKEN}@github.com/${DIST_REPO}.git" "$RUNNER_TEMP/distrepo"
+          cd "$RUNNER_TEMP/distrepo"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          tar -xzf "$GITHUB_WORKSPACE/dist/open_banking_integration-${TAG}.tar.gz" --strip-components=1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all --force
+          git commit -m "Release ${TAG}"
+          git tag -a "$TAG" -m "Release ${TAG}"
+          git push origin "$DIST_BRANCH" "refs/tags/${TAG}"
+          git bundle create "$GITHUB_WORKSPACE/dist/open_banking_integration-${TAG}.bundle" \
+            "$DIST_BRANCH" "refs/tags/${TAG}"
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create GitHub Release on the distribution repo
+        env:
+          GH_TOKEN: ${{ secrets.DIST_PUSH_TOKEN }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --repo "$DIST_REPO" \
+            --verify-tag \
+            --title "Open Banking Integration ${TAG}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

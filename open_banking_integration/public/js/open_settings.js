@@ -20,14 +20,16 @@ frappe.ui.form.on("Open Settings", {
 				},
 			});
 		});
-		frm.add_custom_button(__("View API Audit Log"), () => frappe.set_route("List", "Open API Log"));
+		frm.add_custom_button(__("View API Audit Log"), () =>
+			frappe.set_route("List", "Open API Log")
+		);
 	},
 });
 
 frappe.ui.form.on("Open Settings", {
-    refresh(frm) {
-        if (!frappe.boot.open_sandbox) {
-            frm.set_df_property("environment", "hidden", 1);
-        }
-    },
+	refresh(frm) {
+		if (!frappe.boot.open_sandbox) {
+			frm.set_df_property("environment", "hidden", 1);
+		}
+	},
 });

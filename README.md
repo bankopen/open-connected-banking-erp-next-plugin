@@ -10,16 +10,21 @@ ERPNext / Frappe app for Open Financial Technologies' Open.money Connected Banki
 
 Requires Frappe / ERPNext v16. Single company.
 
-## Install on a server
+## Install
 
-    bench get-app https://github.com/<owner>/open_banking_integration --branch main
-    bench --site <site> install-app open_banking_integration
-    bench --site <site> migrate
-    bench build --app open_banking_integration
-    bench --site <site> enable-scheduler
-    bench restart
+This app is distributed privately to Open Connected Banking customers. Follow
+[docs/INSTALLATION.md](docs/INSTALLATION.md):
 
-Make sure `developer_mode` is off in production (`bench --site <site> set-config developer_mode 0`).
+- **Frappe Cloud**: section A. The app goes on a private bench group as a custom app.
+- **Self-hosted**: section B. Install with `bench get-app` and the read-only access Bankopen gives you, or from
+  an offline release package.
+- **Configuration and go-live**: section C.
+- **Updates**: section E.
+
+Use the `version-16` branch. Make sure `developer_mode` is off in production
+(`bench --site <site> set-config developer_mode 0`).
+
+Changes in each release, and any upgrade steps, are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Go-live checklist
 
