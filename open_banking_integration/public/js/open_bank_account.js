@@ -10,43 +10,71 @@ frappe.ui.form.on("Open Bank Account", {
 		}
 		if (frm.is_new()) return;
 
-		frm.add_custom_button(__("Refresh Balance"), () => {
-			frappe.call({
-				method: "open_banking_integration.api.balances.refresh",
-				args: { bank_account_id: frm.doc.name },
-				freeze: true,
-				freeze_message: __("Fetching balance..."),
-				callback() { frm.reload_doc(); },
-			});
-		}, __("Actions"));
+		frm.add_custom_button(
+			__("Refresh Balance"),
+			() => {
+				frappe.call({
+					method: "open_banking_integration.api.balances.refresh",
+					args: { bank_account_id: frm.doc.name },
+					freeze: true,
+					freeze_message: __("Fetching balance..."),
+					callback() {
+						frm.reload_doc();
+					},
+				});
+			},
+			__("Actions")
+		);
 
-		frm.add_custom_button(__("Fetch Statement"), () => {
-			frappe.prompt(
-				[
-					{ fieldname: "from_date", fieldtype: "Date", label: __("From Date"), reqd: 1,
-					  default: frappe.datetime.add_days(frappe.datetime.get_today(), -7) },
-					{ fieldname: "to_date", fieldtype: "Date", label: __("To Date"), reqd: 1,
-					  default: frappe.datetime.get_today() },
-				],
-				(v) => {
-					frappe.call({
-						method: "open_banking_integration.api.statements.fetch_statement",
-						args: { open_bank_account: frm.doc.name, from_date: v.from_date, to_date: v.to_date },
-						freeze: true,
-						freeze_message: __("Fetching statement..."),
-						callback(r) {
-							const m = r.message || {};
-							if (m.queued) {
-								frappe.msgprint(__("{0} windows queued. Watch Open Statement Request.", [m.windows]));
-							} else {
-								frappe.set_route("List", "Open Statement Request");
-							}
+		frm.add_custom_button(
+			__("Fetch Statement"),
+			() => {
+				frappe.prompt(
+					[
+						{
+							fieldname: "from_date",
+							fieldtype: "Date",
+							label: __("From Date"),
+							reqd: 1,
+							default: frappe.datetime.add_days(frappe.datetime.get_today(), -7),
 						},
-					});
-				},
-				__("Fetch Statement"),
-				__("Fetch")
-			);
-		}, __("Actions"));
+						{
+							fieldname: "to_date",
+							fieldtype: "Date",
+							label: __("To Date"),
+							reqd: 1,
+							default: frappe.datetime.get_today(),
+						},
+					],
+					(v) => {
+						frappe.call({
+							method: "open_banking_integration.api.statements.fetch_statement",
+							args: {
+								open_bank_account: frm.doc.name,
+								from_date: v.from_date,
+								to_date: v.to_date,
+							},
+							freeze: true,
+							freeze_message: __("Fetching statement..."),
+							callback(r) {
+								const m = r.message || {};
+								if (m.queued) {
+									frappe.msgprint(
+										__("{0} windows queued. Watch Open Statement Request.", [
+											m.windows,
+										])
+									);
+								} else {
+									frappe.set_route("List", "Open Statement Request");
+								}
+							},
+						});
+					},
+					__("Fetch Statement"),
+					__("Fetch")
+				);
+			},
+			__("Actions")
+		);
 	},
 });

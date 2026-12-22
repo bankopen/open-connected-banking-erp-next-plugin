@@ -2,7 +2,9 @@ app_name = "open_banking_integration"
 app_title = "Open Banking Integration"
 app_publisher = "Open Financial Technologies Pvt Ltd"
 app_email = "engineering@bankopen.co"
-app_description = "Open Connected Banking integration for ERPNext (balances, statements, payouts, reconciliation)"
+app_description = (
+	"Open Connected Banking integration for ERPNext (balances, statements, payouts, reconciliation)"
+)
 app_license = "mit"
 
 # Apps
@@ -264,45 +266,45 @@ boot_session = "open_banking_integration.utils.boot_session"
 app_include_js = ["/assets/open_banking_integration/js/open_fetch_statement.js"]
 
 doctype_js = {
-    "Open Settings": "public/js/open_settings.js",
-    "Open Bank Account": [
-        "public/js/open_bank_account.js",
-        "public/js/open_bank_account_form.js",
-    ],
-    "Open Statement Request": "public/js/open_statement_request.js",
-    "Open Payout": "public/js/open_payout.js",
+	"Open Settings": "public/js/open_settings.js",
+	"Open Bank Account": [
+		"public/js/open_bank_account.js",
+		"public/js/open_bank_account_form.js",
+	],
+	"Open Statement Request": "public/js/open_statement_request.js",
+	"Open Payout": "public/js/open_payout.js",
 }
 
 doctype_list_js = {
-    "Open Bank Account": "public/js/open_bank_account_list.js",
-    "Open Statement Request": "public/js/open_statement_request_list.js",
-    "Open Payout": "public/js/open_payout_list.js",
+	"Open Bank Account": "public/js/open_bank_account_list.js",
+	"Open Statement Request": "public/js/open_statement_request_list.js",
+	"Open Payout": "public/js/open_payout_list.js",
 }
 
 doc_events = {
-    "Open Settings": {
-        "validate": "open_banking_integration.utils.validate_settings_environment",
-    },
-    "Open Bank Account": {
-        "validate": "open_banking_integration.utils.set_bank_display_name",
-    },
-    "Open Payout": {
-        "before_save": [
-            "open_banking_integration.utils.guard_payout_amounts",
-            "open_banking_integration.utils.guard_payout_bills",
-            "open_banking_integration.utils.set_payout_counts",
-        ],
-    },
+	"Open Settings": {
+		"validate": "open_banking_integration.utils.validate_settings_environment",
+	},
+	"Open Bank Account": {
+		"validate": "open_banking_integration.utils.set_bank_display_name",
+	},
+	"Open Payout": {
+		"before_save": [
+			"open_banking_integration.utils.guard_payout_amounts",
+			"open_banking_integration.utils.guard_payout_bills",
+			"open_banking_integration.utils.set_payout_counts",
+		],
+	},
 }
 
 scheduler_events = {
-    "hourly": ["open_banking_integration.jobs.refresh_balances_job"],
-    "daily": [
-        "open_banking_integration.jobs.sync_bank_accounts_job",
-        "open_banking_integration.jobs.purge_old_api_logs",
-    ],
-    "cron": {
-        "*/10 * * * *": ["open_banking_integration.jobs.poll_pending_statements_job"],
-        "*/5 * * * *": ["open_banking_integration.jobs.poll_payouts_job"],
-    },
+	"hourly": ["open_banking_integration.jobs.refresh_balances_job"],
+	"daily": [
+		"open_banking_integration.jobs.sync_bank_accounts_job",
+		"open_banking_integration.jobs.purge_old_api_logs",
+	],
+	"cron": {
+		"*/10 * * * *": ["open_banking_integration.jobs.poll_pending_statements_job"],
+		"*/5 * * * *": ["open_banking_integration.jobs.poll_payouts_job"],
+	},
 }
